@@ -15,7 +15,11 @@ keep the reasons and constraints that still inform changes. current behavior liv
 - automatic size search uses the visual floor and candidate pairs in [the first release scope](mvp.md) and [architecture](architecture.md). quality 90 is the approved minimum for automatic search. lowering it requires native-size animated review and architect approval.
 - use the Apple M2 MacBook Air with 8 GB of memory as the first-release performance reference. record the actual OS, power conditions, and fixture checksums for each comparison. report median and p90 timing.
 
+## distribution
+
+- ship one universal DMG on GitHub Releases. use ad hoc signing for the app and bundled encoder. the DMG is unsigned and unnotarized so releases can ship without a paid Apple developer account. test the macOS Open Anyway flow on the actual download.
+
 ## open before release
 
 - confirm the final menu bar artwork and review the preview and filmstrip on a real Mac. optional mark motion and sound need a product decision before implementation.
-- verify the full [release checklist](definition-of-done.md#release), including animated GitHub paste and signed distribution with complete notices and corresponding source.
+- verify the full [release checklist](definition-of-done.md#release), including animated GitHub paste and installation from the release DMG with complete notices and corresponding source.

@@ -7,9 +7,8 @@ output="${GIFFERENT_GIFSKI_OUTPUT:-$repo_root/Vendor/Gifski-1.34.0/gifski}"
 revision="1060eab4500a20f27e2fa3ab7e85473d0e921cbd"
 toolchain="1.85.0"
 
-if ! command -v cargo >/dev/null || ! command -v rustup >/dev/null; then
-  echo "install Rust $toolchain with rustup before rebuilding Gifski" >&2
-  exit 1
+if [[ "${1:-}" == "--source-only" ]]; then
+  source_dir="${2:?provide a destination for the Gifski source}"
 fi
 
 if [[ ! -d "$source_dir/.git" ]]; then
@@ -22,6 +21,15 @@ fi
 actual_revision="$(git -C "$source_dir" rev-parse HEAD)"
 if [[ "$actual_revision" != "$revision" ]]; then
   echo "expected Gifski $revision, found $actual_revision at $source_dir" >&2
+  exit 1
+fi
+
+if [[ "${1:-}" == "--source-only" ]]; then
+  exit 0
+fi
+
+if ! command -v cargo >/dev/null || ! command -v rustup >/dev/null; then
+  echo "install Rust $toolchain with rustup before rebuilding Gifski" >&2
   exit 1
 fi
 

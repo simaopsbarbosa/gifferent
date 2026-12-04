@@ -33,13 +33,13 @@ a feature is complete only when all applicable checks below have evidence. an ex
 
 - run `xcrun swift-format format --in-place --recursive .` and `xcrun swift-format lint --strict --recursive .` on Swift sources, or the equivalent commands fixed in repository scripts once the Xcode project exists. CI runs the formatter and fails if it changes tracked files. formatting and linting are required checks.
 - build the app and test bundles once with `xcodebuild build-for-testing` on the pinned macOS runner, then run unit/integration tests with `test-without-building`. run UI acceptance locally with the same scripts and stale-build checks. upload `.xcresult` and relevant logs on CI failure.
-- pin Xcode and runner versions deliberately. verify bundled CLI checksums, licenses, architecture support, code signing, and notarization in release automation. do not put signing credentials in pull-request workflows.
+- pin Xcode and runner versions deliberately. verify bundled CLI checksums, licenses, architecture support, and ad hoc code signatures in release automation. do not put signing credentials in pull-request workflows.
 
 ## release
 
 - build from a clean, reviewed commit or tag after the full regression and performance checks pass. verify the destination limits and their scope before publishing.
-- install on a clean supported Mac. check first-run permission and denial, both global shortcuts, 1×/2× and multi-display selection, moving and resizing a captured window, cursor and overlay exclusion, long-recording warnings, animated GitHub paste, save, editing, compression, crash cleanup, VoiceOver, keyboard navigation, and appearance. check sound if approved and present. record the machine, OS, power conditions, and outcomes with the release candidate.
-- verify bundled tools, license texts, notices, corresponding source, and pinned build materials. sign the app and nested tools with Developer ID and hardened runtime. notarize the distribution, staple the ticket, and verify signature and Gatekeeper acceptance. retain the build log, commit, toolchain, checksum, and notarization result with the release candidate.
+- download the draft DMG in a browser and install on a clean supported Mac. verify Open Anyway on first launch and check that updating over an older build works. check first-run permission and denial, both global shortcuts, 1×/2× and multi-display selection, moving and resizing a captured window, cursor and overlay exclusion, long-recording warnings, animated GitHub paste, save, editing, compression, crash cleanup, VoiceOver, keyboard navigation, and appearance. check sound if approved and present. record the machine, OS, power conditions, and outcomes with the release candidate.
+- verify bundled tools, license texts, notices, corresponding source, and pinned build materials. ad hoc sign the app and nested encoder and verify both signatures and the final DMG checksum. retain the build log, commit, toolchain, checksum, and clean-install results with the release candidate.
 - publish with explicit architect approval after the release checks pass. keep release credentials out of the repository and PR workflows.
 
 ## documentation and review

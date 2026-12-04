@@ -1,0 +1,84 @@
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (for example, 0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: verify release version and CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name'
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
+          } > "$RUNNER_TEMP/release-versions.txt"
+          python3 - "$VERSION" "$RUNNER_TEMP/release-versions.txt" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          version = sys.argv[1]
+          pattern = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+          if not re.fullmatch(pattern, version):
+              sys.exit("enter a version in MAJOR.MINOR.PATCH form")
+
+          def parts(value):
+              return tuple(map(int, value.split(".")))
+
+          for tag in Path(sys.argv[2]).read_text().splitlines():
+              if tag.startswith("v") and re.fullmatch(pattern, tag[1:]):
+                  if parts(version) <= parts(tag[1:]):
+                      sys.exit(f"release version must be newer than {tag}")
+          PY
+
+          result="$(gh run list --workflow ci.yml --event push --branch main \
+            --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')"
+          if [[ "$result" != success ]]; then
+            echo "wait for CI to pass on $GITHUB_SHA, then prepare the release again" >&2
+            exit 1
+          fi
+      - name: install pinned Rust toolchain for the source archive
+        run: rustup toolchain install 1.85.0 --profile minimal
+      - name: build and verify release assets
+        id: package
+        run: bash Scripts/package-release.sh "$VERSION" "$GITHUB_RUN_NUMBER"
+      - name: create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_DIR: ${{ steps.package.outputs.assets }}
+        run: |
+          gh release create "v$VERSION" "$ASSET_DIR"/* --draft \
+            --target "$GITHUB_SHA" --title "gifferent $VERSION" --generate-notes \
+            --notes-file - <<'NOTES'
+          ## install
+
+          requires macOS 14 or later. download the DMG for Apple silicon or Intel, open it, and drag gifferent into Applications.
+
+          open gifferent from Applications. if macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway** and confirm. allow Screen Recording when gifferent asks for it. if you are updating, quit gifferent before replacing the copy in Applications.
+
+          this build uses ad hoc signing and has no Apple notarization. some managed Macs may prevent opening it.
+          NOTES

@@ -36,6 +36,18 @@ deterministic UI tests use synthetic frames and injected clipboard/save adapters
 
 test builds use ad hoc signing by default. when local policy requires the project's configured Apple Development identity, set `GIFFERENT_TEST_DEVELOPMENT_TEAM` consistently for build and test commands. a blocked runner never counts as passing UI acceptance.
 
-for a reliable local Screen Recording permission check, choose an Apple Development team in Xcode's signing settings and run `bash Scripts/build.sh`. unsigned or ad hoc builds may lose the permission association after a rebuild. after enabling access in System Settings, quit and reopen gifferent before checking again. release signing and notarization remain separate from test builds.
+for a reliable local Screen Recording permission check, choose an Apple Development team in Xcode's signing settings and run `bash Scripts/build.sh`. unsigned or ad hoc builds may lose the permission association after a rebuild. after enabling access in System Settings, quit and reopen gifferent before checking again. release packaging uses a separate ad hoc build.
 
 hosted unit tests must not run the normal application startup routine: it cleans orphaned recordings and registers global shortcuts. the debug app detects its XCTest host before runtime startup and assigns that host a process-specific temporary workspace. UI fixtures continue using their explicit export directory. this prevents local verification from removing a recording still open in another app instance.
+
+## prepare a release
+
+1. choose a version after CI passes on the commit on `main`. start at `0.1.0`. before `1.0`, bump patch for compatible fixes and minor for new features or breaking changes. after `1.0`, use patch for compatible fixes, minor for compatible features, and major for breaking changes. call out any compatibility changes in the notes.
+2. in GitHub, open **Actions → Prepare release → Run workflow**, select `main`, and enter the version without the `v`. the workflow uses that version in the app, the DMG filename, and the draft tag. the workflow run number is the app build number.
+3. download the DMG from the draft and follow the [release checklist](definition-of-done.md#release). edit the generated notes to describe what changed for users. publish the draft after approval, keeping the tested assets and commit. ship a new version for corrections after publication.
+
+if the build fails, check the Actions log and run it again after fixing the failure. if an upload leaves an incomplete draft, delete that unpublished draft before running it again. the workflow rejects a version already associated with a draft, release, or tag.
+
+for a local rehearsal from a clean checkout, install Rust with `rustup toolchain install 1.85.0 --profile minimal` and run `bash Scripts/package-release.sh 0.1.0 1` with the pinned Xcode selected. the script prints the asset folder under `.build/`. the source archive includes the exact gifferent revision, the pinned Gifski source, and the locked Rust dependencies. run `shasum -a 256 -c SHA256SUMS.txt` from the asset folder to verify both downloads.
+
+to rebuild Gifski from the extracted source archive, open its `gifski/` directory and follow the target, Cargo, and `lipo` commands in `gifferent/Scripts/build-gifski.sh`. use `cargo +1.85.0 build --offline --locked --release --target <target>` there to use the included dependencies.
