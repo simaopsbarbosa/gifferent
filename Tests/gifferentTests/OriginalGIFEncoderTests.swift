@@ -222,7 +222,7 @@ final class OriginalGIFEncoderTests: XCTestCase {
             GIFEditParameters(
               frameRange: GIFFrameRange(
                 startIndex: range.lowerBound, endIndexExclusive: range.upperBound),
-              playbackSpeed: speed, loopMode: loopMode), to: source)
+              playbackSpeed: speed, loopMode: loopMode, frameRate: .fps50), to: source)
           let output = directory.appendingPathComponent(UUID().uuidString + ".gif")
           let result = try await ImageIOOriginalGIFEncoder().encode(
             edited.sequence, loopMode: edited.loopMode,
@@ -261,7 +261,7 @@ final class OriginalGIFEncoderTests: XCTestCase {
         GIFEditParameters(
           frameRange: GIFFrameRange(
             startIndex: range.lowerBound, endIndexExclusive: range.upperBound),
-          playbackSpeed: 1, loopMode: .once), to: source)
+          playbackSpeed: 1, loopMode: .once, frameRate: .fps50), to: source)
       let result = try await ImageIOOriginalGIFEncoder().encode(
         edited.sequence, loopMode: edited.loopMode,
         to: PreviewOutputReservation(
