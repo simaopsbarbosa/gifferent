@@ -13,7 +13,7 @@ a feature is complete only when all applicable checks below have evidence. an ex
 
 - development feedback uses focused tests and affected quality checks. a small edit does not require a fresh full local suite and another full hosted run. reuse evidence only when relevant inputs remain unchanged.
 - merge acceptance requires quality and unit/integration suites for the final candidate in CI. run the relevant deterministic UI acceptance locally on the final candidate and report its result in the PR. UI test runner startup failures are local environment blockers and must be reported; do not describe them as passing.
-- release acceptance retains all real-Mac, visual, performance, signing, notarization, license, and architect approval gates. development benchmarks cover the changed path; the complete performance matrix runs for release candidates and broad pipeline changes.
+- development benchmarks cover the changed path. run the complete performance matrix for release candidates and broad pipeline changes.
 
 ## verification
 
@@ -21,7 +21,7 @@ a feature is complete only when all applicable checks below have evidence. an ex
 - integration tests cover the seams touched by the change, including ScreenCaptureKit adapters, frame processing, command-line encoding, metadata, clipboard, and disk export using controlled fixtures or suitable system integration. real-Mac animated clipboard compatibility is checked locally before the first release.
 - automated acceptance tests exercise representative end-to-end journeys and each affected UI interaction; exhaustive timing, metadata, and error combinations belong in unit/integration tests. exercise UI interactions with XCTest UI tests locally before merge. provide stable launch arguments and deterministic test fixtures. a real-Mac acceptance pass checks system permission, global hotkeys, multi-display selection, window movement, animated clipboard paste into GitHub, sound, and visual feel before release.
 - every existing feature remains covered by its unit, integration, and acceptance tests; run the full suite before merge. a regression gets a focused test.
-- build succeeds on the supported deployment target. no new compiler warnings, force unwraps in fallible capture paths, unhandled task failures, or abandoned temporary media. the latest bounded clipboard file follows the retention policy in [decisions.md](decisions.md).
+- build succeeds on the supported deployment target. no new compiler warnings, force unwraps in fallible capture paths, unhandled task failures, or abandoned temporary media. the latest clipboard file follows the bounded retention policy in [architecture.md](architecture.md).
 
 ## performance and quality
 
@@ -34,9 +34,15 @@ a feature is complete only when all applicable checks below have evidence. an ex
 - run `xcrun swift-format format --in-place --recursive .` and `xcrun swift-format lint --strict --recursive .` on Swift sources, or the equivalent commands fixed in repository scripts once the Xcode project exists. CI runs the formatter and fails if it changes tracked files. formatting and linting are required checks.
 - build the app and test bundles once with `xcodebuild build-for-testing` on the pinned macOS runner, then run unit/integration tests with `test-without-building`. run UI acceptance locally with the same scripts and stale-build checks. upload `.xcresult` and relevant logs on CI failure.
 - pin Xcode and runner versions deliberately. verify bundled CLI checksums, licenses, architecture support, code signing, and notarization in release automation. do not put signing credentials in pull-request workflows.
-- create the actual GitHub Actions workflows when the Xcode project, schemes, test plans, and scripts exist; a documentation-only workflow now would falsely imply the app is tested.
+
+## release
+
+- build from a clean, reviewed commit or tag after the full regression and performance checks pass. verify the destination limits and their scope before publishing.
+- install on a clean supported Mac. check first-run permission and denial, both global shortcuts, 1×/2× and multi-display selection, moving and resizing a captured window, cursor and overlay exclusion, long-recording warnings, animated GitHub paste, save, editing, compression, crash cleanup, VoiceOver, keyboard navigation, and appearance. check sound if approved and present. record the machine, OS, power conditions, and outcomes with the release candidate.
+- verify bundled tools, license texts, notices, corresponding source, and pinned build materials. sign the app and nested tools with Developer ID and hardened runtime. notarize the distribution, staple the ticket, and verify signature and Gatekeeper acceptance. retain the build log, commit, toolchain, checksum, and notarization result with the release candidate.
+- publish with explicit architect approval after the release checks pass. keep release credentials out of the repository and PR workflows.
 
 ## documentation and review
 
-- update user-facing instructions and the relevant design/architecture decisions in the same change. keep the README short and operational when it is introduced.
+- update user-facing instructions and lasting product or engineering guidance in the same change. keep the README short and operational.
 - the pull request states what changed, why, tests run, benchmarks run, known limits, and any real-Mac checks pending. the architect reviews new behavior and visual choices.

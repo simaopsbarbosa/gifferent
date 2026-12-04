@@ -16,7 +16,7 @@ gifferent lives in your menu bar. choose a display, window, or region, record wh
 
 ## status
 
-gifferent is in development for macOS 14 and later. some real-Mac acceptance and release checks are still pending; see the [delivery plan](docs/delivery-plan.md) for details.
+gifferent is in development for macOS 14 and later. some real-Mac acceptance and release checks are still pending; see the [release checklist](docs/definition-of-done.md#release).
 
 ## development
 
@@ -26,7 +26,7 @@ open `gifferent.xcodeproj` with Xcode 27.1 (build 27A9275). setup, test commands
 
 - [vision](docs/vision.md) and [first release scope](docs/mvp.md)
 - [architecture](docs/architecture.md) and [decisions](docs/decisions.md)
-- [delivery plan](docs/delivery-plan.md) and [definition of done](docs/definition-of-done.md)
+- [definition of done](docs/definition-of-done.md)
 - [brand direction](docs/brand.md) and [agent instructions](AGENTS.md)
 
 ## license
