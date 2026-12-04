@@ -48,9 +48,10 @@ codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 [[ "$("$helper" --version)" == "gifski 1.34.0" ]]
 
-ln -s /Applications "$work/image/Applications"
-hdiutil create -quiet -volname gifferent -srcfolder "$work/image" \
-  -format UDZO "$work/assets/$name.dmg"
+python3 -m venv "$work/dmg-venv"
+"$work/dmg-venv/bin/python" -m pip install -r Scripts/dmg-requirements.txt
+"$work/dmg-venv/bin/dmgbuild" -s Scripts/dmg-settings.py \
+  -D "app=$app" gifferent "$work/assets/$name.dmg"
 hdiutil verify "$work/assets/$name.dmg"
 
 git archive --prefix=gifferent/ "$commit" | tar -xf - -C "$work/source"
