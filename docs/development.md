@@ -42,8 +42,8 @@ hosted unit tests must not run the normal application startup routine: it cleans
 
 ## prepare a release
 
-1. wait for CI to pass on the commit on `main`. choose **Hotfix** for a patch, **Minor** for a new feature, or **Major** for a breaking change after `1.0`. before `1.0`, use **Minor** for breaking changes and call them out in the notes.
-2. in GitHub, open **Actions → Prepare release → Run workflow**, select `main`, and choose the release type. **Hotfix** is the default. the workflow starts at `0.1.0` for the first release and bumps the highest published stable version thereafter. it puts the chosen version in the app, the DMG filename, and the draft tag. the workflow run number is the app build number.
+1. choose **Hotfix** for a patch, **Minor** for a new feature, or **Major** for a breaking change after `1.0`. before `1.0`, use **Minor** for breaking changes and call them out in the notes.
+2. in GitHub, open **Actions → Prepare release → Run workflow**, select `main`, and choose the release type. **Hotfix** is the default. the workflow waits for CI on that commit before building. it starts at `0.1.0` for the first release and bumps the highest published stable version thereafter. it puts the chosen version in the app, the DMG filename, and the draft tag. the workflow run number is the app build number.
 3. download the DMG from the draft and follow the [release checklist](definition-of-done.md#release). edit the generated notes to describe what changed for users. publish the draft after approval, keeping the tested assets and commit. ship a new version for corrections after publication.
 
 if the build fails, check the Actions log and run it again after fixing the failure. if an upload leaves an incomplete draft, delete that unpublished draft before running it again. the workflow rejects a version already associated with a draft, release, or tag.
