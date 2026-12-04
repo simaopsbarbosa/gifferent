@@ -1,0 +1,20 @@
+{
+  "configurations" : [
+    {
+      "id" : "1C03B29B-210D-4385-9D30-0B87CE978E05",
+      "name" : "default",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {},
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:gifferent.xcodeproj",
+        "identifier" : "gifferentTests",
+        "name" : "gifferentTests"
+      }
+    }
+  ],
+  "version" : 1
+}
