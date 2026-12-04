@@ -99,7 +99,7 @@ final class RecordingCoordinatorTests: XCTestCase {
     XCTAssertEqual(
       receivedSettings,
       GIFCompressionSettings(
-        destination: .discord, scale: .original, qualityPercent: 40, frameRate: .fps50)
+        destination: .discord, scale: .original, qualityPercent: 40, frameRate: .fps20)
     )
     let compressedSnapshot = try await fixture.workspace.snapshot(for: sessionID)
     XCTAssertGreaterThan(compressedSnapshot.temporaryBytes, originalBytes)
@@ -255,7 +255,7 @@ final class RecordingCoordinatorTests: XCTestCase {
     XCTAssertEqual(summary.fileBytes, original.fileBytes)
     XCTAssertEqual(summary.targetBytes, GIFCompressionDestination.github.targetBytes)
     XCTAssertTrue(summary.reachedTarget)
-    XCTAssertEqual(summary.attempts, 12)
+    XCTAssertEqual(summary.attempts, 9)
     XCTAssertEqual(summary.settings.scale, .original)
     XCTAssertEqual(summary.settings.qualityPercent, 100)
   }
@@ -276,7 +276,7 @@ final class RecordingCoordinatorTests: XCTestCase {
       await waitForCompression(coordinator)
       XCTAssertEqual(coordinator.compressionAction, .compressed)
       let reservations = await compressor.reservations()
-      XCTAssertEqual(reservations.count, searchesDestination ? 12 : 1)
+      XCTAssertEqual(reservations.count, searchesDestination ? 9 : 1)
       let first = try XCTUnwrap(reservations.first)
       XCTAssertEqual(
         first.maximumBytes + first.maximumCacheBytes, maximumSessionBytes - originalBytes)

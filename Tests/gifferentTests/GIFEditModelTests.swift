@@ -52,7 +52,7 @@ final class GIFEditModelTests: XCTestCase {
     XCTAssertEqual(result.sequence.frames.map(\.url), source.frames[1..<4].map(\.url))
     XCTAssertEqual(result.sequence.frames[0].timestamp, 0, accuracy: 1e-12)
     XCTAssertEqual(result.sequence.frames[1].timestamp, 0.2, accuracy: 1e-12)
-    XCTAssertEqual(result.sequence.frames[2].timestamp, 0.34, accuracy: 1e-12)
+    XCTAssertEqual(result.sequence.frames[2].timestamp, 0.35, accuracy: 1e-12)
     XCTAssertTrue(
       zip(result.sequence.frames, result.sequence.frames.dropFirst()).allSatisfy { pair in
         pair.0.timestamp < pair.1.timestamp
@@ -71,7 +71,7 @@ final class GIFEditModelTests: XCTestCase {
       to: source
     )
 
-    XCTAssertEqual(result.sequence.frames.map(\.timestamp), [0, 0.26, 1])
+    XCTAssertEqual(result.sequence.frames.map(\.timestamp), [0, 0.25, 1])
     XCTAssertEqual(result.loopMode, .once)
   }
 

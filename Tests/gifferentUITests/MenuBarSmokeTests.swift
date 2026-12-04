@@ -476,9 +476,10 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
     let fps = preview.popUpButtons["output-frame-rate-picker"]
     let speed = preview.popUpButtons["playback-speed-picker"]
-    XCTAssertEqual(fps.value as? String, "50")
+    XCTAssertEqual(fps.value as? String, "20")
     fps.click()
-    XCTAssertFalse(app.menuItems["60"].exists)
+    for rate in ["10", "15", "20", "30", "50"] { XCTAssertTrue(app.menuItems[rate].exists) }
+    for rate in ["24", "45", "60"] { XCTAssertFalse(app.menuItems[rate].exists) }
     app.menuItems["10"].click()
     XCTAssertTrue(waitForValue(containing: "10", in: fps))
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
@@ -486,7 +487,7 @@ final class MenuBarSmokeTests: XCTestCase {
     app.menuItems["0.25×"].click()
     XCTAssertTrue(waitForValue(containing: "0.25×", in: speed))
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
-    XCTAssertFalse(preview.menuButtons["compression-destination-menu"].isEnabled)
+    XCTAssertTrue(waitForEnabled(preview.menuButtons["compression-destination-menu"]))
     preview.radioButtons["loop-once-button"].click()
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
     preview.typeKey("c", modifierFlags: .command)
@@ -614,7 +615,7 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertLessThanOrEqual(try Data(contentsOf: saved).count, 9_000_000)
 
     preview.buttons["back-to-original-button"].click()
-    XCTAssertTrue(waitForEnabled(preview.buttons["compression-destination-menu"]))
+    XCTAssertTrue(waitForEnabled(preview.menuButtons["compression-destination-menu"]))
     XCTAssertTrue(waitForEnabled(preview.buttons["save-preview-button"]))
     let quality = preview.sliders["compression-quality-slider"]
     quality.adjust(toNormalizedSliderPosition: 0.8)
@@ -690,7 +691,7 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertEqual(bestAttempt.loopsForever, originalMetadata.loopsForever)
 
     preview.buttons["back-to-original-button"].click()
-    XCTAssertTrue(waitForEnabled(preview.buttons["compression-destination-menu"]))
+    XCTAssertTrue(waitForEnabled(preview.menuButtons["compression-destination-menu"]))
     try? FileManager.default.removeItem(at: saved)
     preview.typeKey("s", modifierFlags: .command)
     XCTAssertTrue(waitForPreviewAction("saved", in: preview))

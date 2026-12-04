@@ -10,7 +10,7 @@ keep the reasons and constraints that still inform changes. current behavior liv
 
 ## timing and compression
 
-- capture targets 60 fps. the default and maximum export rate is 50 fps to avoid 10 ms frame delays that browsers can stretch to 100 ms. the architect accepted higher encoding cost and larger motion GIFs at the 50 fps default. see the [edit model](editing-model.md) for the timing contract.
+- capture targets 60 fps. the default export rate is 20 fps to balance smoothness and shareable file size. the maximum is 50 fps to avoid 10 ms frame delays that browsers can stretch to 100 ms. see the [edit model](editing-model.md) for the timing contract.
 - use the pinned Gifski CLI for local compression. the encoder comparison favored it for time, command memory, and output size on high-motion content. keep ImageIO for the original GIF. use the manifest-declared Apache-2.0 option for `gif-dispose` 5.0.1 and ship its canonical license text.
 - automatic size search uses the visual floor and candidate pairs in [the first release scope](mvp.md) and [architecture](architecture.md). quality 90 is the approved minimum for automatic search. lowering it requires native-size animated review and architect approval.
 - use the Apple M2 MacBook Air with 8 GB of memory as the first-release performance reference. record the actual OS, power conditions, and fixture checksums for each comparison. report median and p90 timing.
