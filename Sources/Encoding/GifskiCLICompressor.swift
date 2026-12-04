@@ -44,8 +44,8 @@ struct GifskiCLICompressor: GIFCompressing, Sendable {
     else { throw GifskiCompressionError.invalidExecutable }
     guard settings.isValid else { throw GifskiCompressionError.invalidQuality }
     guard source.url.isFileURL, source.url.path.hasPrefix("/"),
-      source.url.standardizedFileURL != reservation.url.standardizedFileURL,
-      reservation.sourceURL == source.url.standardizedFileURL,
+      source.url.resolvingSymlinksInPath() != reservation.url.resolvingSymlinksInPath(),
+      reservation.sourceURL?.resolvingSymlinksInPath() == source.url.resolvingSymlinksInPath(),
       reservation.maximumBytes > 0,
       reservation.url.isFileURL, reservation.url.path.hasPrefix("/")
     else { throw GifskiCompressionError.invalidSource }
