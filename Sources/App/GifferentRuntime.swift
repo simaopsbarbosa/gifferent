@@ -72,8 +72,7 @@ final class GifferentRuntime: ObservableObject {
           streamFactory: fixtureFactory,
           workspace: workspace,
           compressor: UITestGIFCompressor.configured() ?? compressor,
-          clipboard: UITestGIFClipboardWriter(),
-          fileClipboard: NSPasteboardGIFFileWriter(
+          clipboard: NSPasteboardGIFFileWriter(
             pasteboard: NSPasteboard(
               name: .init("gifferent.ui-testing.\(ProcessInfo.processInfo.processIdentifier)")),
             store: GIFClipboardFileStore(
@@ -319,8 +318,8 @@ final class GifferentRuntime: ObservableObject {
     Task { await recordingCoordinator.discardCapturedSession() }
   }
 
-  func copyPreview(as representation: GIFCopyRepresentation = .image) {
-    Task { await recordingCoordinator.copyPreview(as: representation) }
+  func copyPreview() {
+    Task { await recordingCoordinator.copyPreview() }
   }
 
   func savePreview() {
@@ -692,16 +691,6 @@ struct SavePanelGIFSaver: GIFSaving {
       return URL(fileURLWithPath: path, isDirectory: true)
     }
     return FileManager.default.temporaryDirectory
-  }
-
-  @MainActor
-  private struct UITestGIFClipboardWriter: GIFClipboardWriting {
-    func writeGIF(at url: URL) async throws {
-      let destination = uiTestExportDirectory()
-        .appendingPathComponent("gifferent-preview-ui-copy.gif")
-      try? FileManager.default.removeItem(at: destination)
-      try FileManager.default.copyItem(at: url, to: destination)
-    }
   }
 
   private struct UITestGIFCompressor: GIFCompressing {

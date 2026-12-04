@@ -24,30 +24,25 @@ final class MenuBarSmokeTests: XCTestCase {
     try await super.tearDown()
   }
 
-  func testCopyImageAndFileActionsAndFileShortcutRetainCurrentGIFAfterClose() throws {
+  func testCopyButtonAndShortcutRetainCurrentGIFAfterClose() throws {
     let app = XCUIApplication()
     app.launchEnvironment["GIFFERENT_UI_TEST_EXPORT_DIRECTORY"] = exportDirectory.path
     app.launchArguments = ["--ui-testing", "--ui-testing-preview"]
     app.launch()
     let preview = openFixturePreview(in: app)
-    let copyImage = preview.buttons["copy-preview-button"]
-    let copyFile = preview.buttons["copy-file-preview-button"]
-    XCTAssertTrue(copyImage.label.contains("copy (⌘C)"))
-    XCTAssertTrue(copyFile.label.contains("copy as file"))
-    copyFile.click()
-    XCTAssertTrue(waitForPreviewAction("file copied", in: preview))
+    let copy = preview.buttons["copy-preview-button"]
+    XCTAssertTrue(copy.label.contains("copy (⌘C)"))
+    XCTAssertFalse(preview.buttons["copy-file-preview-button"].exists)
+    copy.click()
+    XCTAssertTrue(waitForPreviewAction("copied", in: preview))
     let file = exportDirectory.appendingPathComponent("clipboard-files/gifferent.gif")
     XCTAssertTrue(waitForFile(file))
     XCTAssertGreaterThan(try gifMetadata(at: file).frameCount, 1)
     preview.radioButtons["loop-once-button"].click()
-    XCTAssertTrue(waitForEnabled(copyFile))
-    preview.typeKey("c", modifierFlags: [.command, .shift])
-    XCTAssertTrue(waitForPreviewAction("file copied", in: preview))
+    XCTAssertTrue(waitForEnabled(copy))
     preview.typeKey("c", modifierFlags: .command)
     XCTAssertTrue(waitForPreviewAction("copied", in: preview))
-    let image = exportDirectory.appendingPathComponent("gifferent-preview-ui-copy.gif")
-    let expected = try Data(contentsOf: image)
-    XCTAssertEqual(try Data(contentsOf: file), expected)
+    let expected = try Data(contentsOf: file)
     XCTAssertFalse(try gifMetadata(at: file).loopsForever)
     preview.buttons["close-preview-button"].click()
     XCTAssertTrue(waitForFile(file))
@@ -444,7 +439,7 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertTrue(waitForFile(savedFixture))
     let copiedFixture =
       exportDirectory
-      .appendingPathComponent("gifferent-preview-ui-copy.gif")
+      .appendingPathComponent("clipboard-files/gifferent.gif")
     defer { try? FileManager.default.removeItem(at: copiedFixture) }
     XCTAssertTrue(waitForFile(copiedFixture))
     XCTAssertEqual(try Data(contentsOf: copiedFixture), try Data(contentsOf: savedFixture))
@@ -498,7 +493,7 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertTrue(waitForPreviewAction("copied", in: preview))
     preview.typeKey("s", modifierFlags: .command)
     XCTAssertTrue(waitForPreviewAction("saved", in: preview))
-    let copied = exportDirectory.appendingPathComponent("gifferent-preview-ui-copy.gif")
+    let copied = exportDirectory.appendingPathComponent("clipboard-files/gifferent.gif")
     let saved = exportDirectory.appendingPathComponent("gifferent-preview-ui-save.gif")
     XCTAssertTrue(waitForFile(saved))
     XCTAssertEqual(try Data(contentsOf: copied), try Data(contentsOf: saved))
@@ -586,7 +581,7 @@ final class MenuBarSmokeTests: XCTestCase {
       .appendingPathComponent("gifferent-preview-ui-save.gif")
     let copied =
       exportDirectory
-      .appendingPathComponent("gifferent-preview-ui-copy.gif")
+      .appendingPathComponent("clipboard-files/gifferent.gif")
     defer {
       try? FileManager.default.removeItem(at: saved)
       try? FileManager.default.removeItem(at: copied)

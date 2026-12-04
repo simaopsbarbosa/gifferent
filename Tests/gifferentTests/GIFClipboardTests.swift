@@ -93,18 +93,6 @@ final class GIFClipboardTests: XCTestCase {
       try FileManager.default.contentsOfDirectory(atPath: directory.path), ["gifferent.gif"])
   }
 
-  func testImageCopyStillPublishesGIFBytesWithoutAFileAttachment() async throws {
-    let root = temporaryDirectory()
-    defer { try? FileManager.default.removeItem(at: root) }
-    let source = root.appendingPathComponent("preview.gif")
-    let bytes = try animatedGIF(at: source)
-    let pasteboard = NSPasteboard.withUniqueName()
-    defer { pasteboard.releaseGlobally() }
-    try await NSPasteboardGIFWriter(pasteboard: pasteboard).writeGIF(at: source)
-    XCTAssertEqual(pasteboard.data(forType: .init("com.compuserve.gif")), bytes)
-    XCTAssertNil(pasteboard.string(forType: .fileURL))
-  }
-
   private func clipboardFile(on pasteboard: NSPasteboard) throws -> URL {
     let files =
       pasteboard.readObjects(

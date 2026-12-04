@@ -5,7 +5,7 @@ keep the reasons and constraints that still inform changes. current behavior liv
 ## capture and export
 
 - a shortcut registration can succeed even when another app intercepts the chord. ask the user to test each shortcut from another app and clear the warning when gifferent receives it.
-- split image and file copy because destinations interpret pasteboard data differently. keep one private file attachment across preview closure and app restarts so its clipboard URL stays usable. the next file copy replaces it atomically. the retained file and its temporary replacement are each capped at 512 MiB. see [architecture](architecture.md) for the storage contract.
+- use one copy action that publishes a file attachment because destinations interpret pasteboard data differently. keep one private file attachment across preview closure and app restarts so its clipboard URL stays usable. the next file copy replaces it atomically. the retained file and its temporary replacement are each capped at 512 MiB. see [architecture](architecture.md) for the storage contract.
 - animated paste into GitHub is the first-release clipboard compatibility gate. verify it in the target browser on a real Mac.
 
 ## timing and compression
