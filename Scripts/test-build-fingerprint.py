@@ -16,8 +16,9 @@ def fingerprint(root):
         digest.update(f"{name}={os.environ.get(name, '')}\0".encode())
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-         "--", "Sources", "Tests", "Assets.xcassets", "Brand", "Vendor", "ThirdPartyNotices",
-         "gifferent.xcodeproj", "gifferent.xctestplan", "gifferent-unit.xctestplan", "Scripts"], cwd=root
+         "--", "Sources", "Tests", "Assets.xcassets", "AppIcon.icon", "Brand",
+         "Vendor", "ThirdPartyNotices", "gifferent.xcodeproj", "gifferent.xctestplan",
+         "gifferent-unit.xctestplan", "Scripts"], cwd=root
     ).split(b"\0")
     for raw in sorted(set(paths) - {b""}):
         path = root / os.fsdecode(raw)

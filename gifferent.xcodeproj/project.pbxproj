@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F10000000000000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* AppIcon.icon */; };
 		0E4EEAC639BB613FE8693F5B /* gifferentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C4FD60BCB3F0C0961A6FF4 /* gifferentApp.swift */; };
 		18A3DD66F086C88BED0CC4CC /* MenuBarSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8280944F649D87921ECE18EA /* MenuBarSmokeTests.swift */; };
 		791857B04814FECFF2C7738E /* FoundationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65197CF250A3B835861EEADE /* FoundationTests.swift */; };
@@ -79,6 +80,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F10000000000000000000002 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		376FC03193E927FB3537C6BF /* gifferentUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = gifferentUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		65197CF250A3B835861EEADE /* FoundationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoundationTests.swift; sourceTree = "<group>"; };
 		B00000000000000000000003 /* GIFClipboardTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GIFClipboardTests.swift; sourceTree = "<group>"; };
@@ -223,6 +225,7 @@
 				B85EEE5F45021D0C24CDB424 /* Sources */,
 				22B3A887A5B11C2C39B78B53 /* Tests */,
 				A00000000000000000000088 /* Assets.xcassets */,
+				F10000000000000000000002 /* AppIcon.icon */,
 				F00000000000000000000003 /* gifski */,
 				F00000000000000000000004 /* Gifski-1.34.0 notices */,
 			);
@@ -448,6 +451,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A00000000000000000000087 /* Assets.xcassets in Resources */,
+				F10000000000000000000001 /* AppIcon.icon in Resources */,
 				F00000000000000000000002 /* Gifski notices in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
