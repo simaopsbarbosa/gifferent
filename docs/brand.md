@@ -4,9 +4,9 @@ gifferent is quietly playful, minimal, and quick. use warm orange sparingly and 
 
 ## artwork
 
-- the approved static loop-frame mark has a monochrome frame and loop, orange direction tips (`#D45D21`), and a 0.7 px gap at 16 px. use the [light](../Brand/mark-light.svg) and [dark](../Brand/mark-dark.svg) artwork for the corresponding appearances.
+- the app icon uses the supplied [Icon Composer artwork](../AppIcon.icon), including its light, dark, and monochrome appearances.
 - use the [formal logo](../Brand/gifferent.png) for high-detail uses such as the README.
-- the current build uses an [18-point template icon](../Brand/menu-bar-candidate.svg) for the menu bar comparison. final approval is pending. review the menu bar artwork on real macOS materials in light, dark, and increased contrast before release.
+- the menu bar uses the supplied [template icon](../Brand/gifferent-menu-bar.svg) at 18 points. review the menu bar artwork on real macOS materials in light, dark, and increased contrast before release.
 - keep the mark static. optional mark motion and sound require architect approval. any sound must be subtle and have a visible equivalent.
 
 ## interface rules

@@ -1,0 +1,19 @@
+<svg width="18" height="18" viewBox="0 0 252 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_70_328" fill="white">
+<path d="M0 0H252V252H0V0Z"/>
+</mask>
+<path d="M0 0H252V252H0V0Z" stroke-width="28" stroke="white" mask="url(#stroke0_70_328)"/>
+<mask id="stroke1_70_328" fill="white">
+<path d="M28 28H224V224H28V28Z"/>
+</mask>
+<path d="M28 28H224V224H28V28Z" stroke-width="28" stroke="white" mask="url(#stroke1_70_328)"/>
+<mask id="stroke2_70_328" fill="white">
+<path d="M56 56H196V196H56V56Z"/>
+</mask>
+<path d="M56 56H196V196H56V56Z" stroke-width="28" stroke="white" mask="url(#stroke2_70_328)"/>
+<path d="M98 98H154V154H98V98Z" fill="white"/>
+<mask id="stroke3_70_328" fill="white">
+<path d="M98 98H154V154H98V98Z"/>
+</mask>
+<path d="M98 98H154V154H98V98Z" stroke-width="14" stroke="white" mask="url(#stroke3_70_328)"/>
+</svg>

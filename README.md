@@ -1,12 +1,16 @@
+![gifferent: record, compress & share gifs. fast.](Brand/banner.png)
+
 <p align="center">
-  <img src="Brand/gifferent.png" alt="gifferent logo" width="200">
+  <strong>everything you need to record, edit, and share gifs from your mac</strong>
 </p>
 
-<h1 align="center">gifferent</h1>
+<p align="center">
+  <a href="https://github.com/simaopsbarbosa/gifferent/releases/latest">download (.dmg)</a>
+</p>
 
-<p align="center">a native macOS app for turning screen recordings into shareable GIFs.</p>
+# gifferent
 
-gifferent lives in your menu bar. choose a display, window, or region, record what happens, then preview and share the result without leaving your Mac.
+gifferent lives in your menu bar. choose a display, window, or region, record what happens, then preview, compress and share the result without leaving your Mac.
 
 - capture with keyboard shortcuts and keep using your Mac while recording.
 - use copy (`⌘C`) or copy as file (`⌘⇧C`) for pasting into destinations such as GitHub. browser animation compatibility still requires verification.

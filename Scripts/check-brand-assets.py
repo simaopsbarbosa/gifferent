@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""validate the menu bar comparison mark and its app resource wiring."""
+"""validate the menu bar mark and its app resource wiring."""
 
 import json
 from pathlib import Path
@@ -16,22 +16,22 @@ try:
     contents = json.loads(catalog.read_text())
     images = contents.get("images", [])
     properties = contents.get("properties", {})
-    if images != [{"filename": "menu-bar-candidate.svg", "idiom": "universal"}]:
-        errors.append("menu bar catalog must contain the universal vector candidate")
+    if images != [{"filename": "gifferent-menu-bar.svg", "idiom": "universal"}]:
+        errors.append("menu bar catalog must contain the universal vector")
     if properties.get("template-rendering-intent") != "template" or not properties.get(
         "preserves-vector-representation"
     ):
-        errors.append("menu bar candidate must preserve its vector and use template tinting")
-    source = root / "Brand" / "menu-bar-candidate.svg"
-    if source.read_bytes() != (imageset / "menu-bar-candidate.svg").read_bytes():
-        errors.append("bundled menu bar candidate differs from source artwork")
+        errors.append("menu bar mark must preserve its vector and use template tinting")
+    source = root / "Brand" / "gifferent-menu-bar.svg"
+    if source.read_bytes() != (imageset / "gifferent-menu-bar.svg").read_bytes():
+        errors.append("bundled menu bar mark differs from source artwork")
     artwork = ElementTree.parse(source).getroot()
-    if artwork.attrib.get("viewBox") != "0 0 464 464":
-        errors.append("menu bar candidate has an unexpected viewBox")
+    if artwork.attrib.get("viewBox") != "0 0 252 252":
+        errors.append("menu bar mark has an unexpected viewBox")
     if artwork.attrib.get("width") != "18" or artwork.attrib.get("height") != "18":
-        errors.append("menu bar candidate must have an 18-point intrinsic size")
+        errors.append("menu bar mark must have an 18-point intrinsic size")
 except (OSError, json.JSONDecodeError, ElementTree.ParseError) as error:
-    errors.append(f"invalid menu bar candidate: {error}")
+    errors.append(f"invalid menu bar mark: {error}")
 
 project_path = root / "gifferent.xcodeproj" / "project.pbxproj"
 project = project_path.read_text()
@@ -61,4 +61,4 @@ if errors:
     print("\n".join(errors), file=sys.stderr)
     sys.exit(1)
 
-print("menu bar comparison mark resources validate")
+print("menu bar mark resources validate")
