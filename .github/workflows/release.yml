@@ -3,10 +3,15 @@ name: Prepare release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Release version (for example, 0.1.0)'
+      release_type:
+        description: Release type
         required: true
-        type: string
+        type: choice
+        default: Hotfix
+        options:
+          - Hotfix
+          - Minor
+          - Major
 
 permissions:
   actions: read
@@ -23,37 +28,54 @@ jobs:
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
-      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: verify release version and CI
+      - name: choose release version and verify CI
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
         run: |
-          {
-            gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name'
-            gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
-          } > "$RUNNER_TEMP/release-versions.txt"
-          python3 - "$VERSION" "$RUNNER_TEMP/release-versions.txt" <<'PY'
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | [.tag_name, .draft, .prerelease] | @tsv' > "$RUNNER_TEMP/releases.tsv"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/tags" \
+            --jq '.[].name' > "$RUNNER_TEMP/release-tags.txt"
+
+          version="$(python3 - "$RELEASE_TYPE" "$RUNNER_TEMP/releases.tsv" "$RUNNER_TEMP/release-tags.txt" <<'PY'
           import re
           import sys
           from pathlib import Path
 
-          version = sys.argv[1]
-          pattern = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
-          if not re.fullmatch(pattern, version):
-              sys.exit("enter a version in MAJOR.MINOR.PATCH form")
+          release_type, releases_path, tags_path = sys.argv[1:]
+          bumps = {"Major": 0, "Minor": 1, "Hotfix": 2}
+          if release_type not in bumps:
+              sys.exit(f"unknown release type: {release_type}")
 
-          def parts(value):
-              return tuple(map(int, value.split(".")))
+          pattern = r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+          reserved = set(Path(tags_path).read_text().splitlines())
+          published = []
+          for row in Path(releases_path).read_text().splitlines():
+              tag, draft, prerelease = row.split("\t")
+              reserved.add(tag)
+              if draft == prerelease == "false" and re.fullmatch(pattern, tag):
+                  published.append(tuple(map(int, tag[1:].split("."))))
 
-          for tag in Path(sys.argv[2]).read_text().splitlines():
-              if tag.startswith("v") and re.fullmatch(pattern, tag[1:]):
-                  if parts(version) <= parts(tag[1:]):
-                      sys.exit(f"release version must be newer than {tag}")
+          version = "0.1.0"
+          if published:
+              parts = list(max(published))
+              index = bumps[release_type]
+              parts[index] += 1
+              parts[index + 1:] = [0] * (2 - index)
+              version = ".".join(map(str, parts))
+
+          if f"v{version}" in reserved:
+              sys.exit(f"v{version} already has a tag or release. check the existing release or draft.")
+          print(version)
           PY
+          )"
+          printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+          printf 'preparing v%s (%s)\n' "$version" "$RELEASE_TYPE"
 
           result="$(gh run list --workflow ci.yml --event push --branch main \
             --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')"
