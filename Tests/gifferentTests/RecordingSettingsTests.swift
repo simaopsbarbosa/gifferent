@@ -73,7 +73,7 @@ final class RecordingSettingsTests: XCTestCase {
   func testExportPresetsDefaultPersistAndRejectInvalidStoredValues() {
     let defaults = temporaryDefaults()
     let initial = GIFExportSettingsStore(defaults: defaults)
-    XCTAssertEqual(initial.frameRate, .fps50)
+    XCTAssertEqual(initial.frameRate, .fps20)
     XCTAssertEqual(initial.playbackSpeed, 1)
     initial.remember(
       GIFEditParameters(
@@ -82,10 +82,16 @@ final class RecordingSettingsTests: XCTestCase {
     let restored = GIFExportSettingsStore(defaults: defaults)
     XCTAssertEqual(restored.frameRate, .fps15)
     XCTAssertEqual(restored.playbackSpeed, 0.25)
+    for removedRate in [24, 45] {
+      defaults.set(removedRate, forKey: GIFExportSettingsStore.frameRateKey)
+      XCTAssertEqual(GIFExportSettingsStore(defaults: defaults).frameRate, .fps20)
+    }
+    defaults.set(50, forKey: GIFExportSettingsStore.frameRateKey)
+    XCTAssertEqual(GIFExportSettingsStore(defaults: defaults).frameRate, .fps50)
     defaults.set(60, forKey: GIFExportSettingsStore.frameRateKey)
     defaults.set(1.1, forKey: GIFExportSettingsStore.speedKey)
     let invalid = GIFExportSettingsStore(defaults: defaults)
-    XCTAssertEqual(invalid.frameRate, .fps50)
+    XCTAssertEqual(invalid.frameRate, .fps20)
     XCTAssertEqual(invalid.playbackSpeed, 1)
   }
 

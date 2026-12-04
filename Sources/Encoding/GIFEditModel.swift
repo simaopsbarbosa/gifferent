@@ -10,7 +10,7 @@ enum GIFCompressionFrameRate: Int, CaseIterable, Identifiable, Sendable {
   case fps15 = 15
   case fps10 = 10
 
-  static let exportPresets: [Self] = [.fps50, .fps45, .fps30, .fps24, .fps20, .fps15, .fps10]
+  static let exportPresets: [Self] = [.fps50, .fps30, .fps20, .fps15, .fps10]
 
   var id: Self { self }
   var framesPerSecond: Double { Double(rawValue) }
@@ -31,7 +31,7 @@ struct GIFEditParameters: Sendable, Equatable {
   var frameRange: GIFFrameRange
   var playbackSpeed: Double
   var loopMode: GIFLoopMode
-  var frameRate: GIFCompressionFrameRate = .fps50
+  var frameRate: GIFCompressionFrameRate = .fps20
 
   static let speedPresets = (1...12).map { Double($0) / 4 }
 }

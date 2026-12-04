@@ -633,20 +633,27 @@ actor SessionWorkspaceStore {
   }
 
   private func accountedSourceURL(_ requested: URL?, in session: Session) throws -> URL {
-    let source = requested?.standardizedFileURL ?? session.previewURL
-    guard let source else { throw SessionWorkspaceError.invalidPreviewFile }
-    let trackedBytes =
-      if source == session.previewURL {
-        session.previewBytes
-      } else if let bytes = session.editedPreviewURLs[source] {
-        Optional(bytes)
-      } else {
-        session.compressedPreviewURLs[source]
-      }
-    guard let trackedBytes, Int64(try sizeOfRegularFile(at: source)) == trackedBytes else {
+    guard let source = requested ?? session.previewURL else {
       throw SessionWorkspaceError.invalidPreviewFile
     }
-    return source
+    let canonicalSource = source.resolvingSymlinksInPath().standardizedFileURL
+    let tracked = session.editedPreviewURLs.merging(session.compressedPreviewURLs) { first, _ in
+      first
+    }
+    if let previewURL = session.previewURL,
+      previewURL.resolvingSymlinksInPath().standardizedFileURL == canonicalSource,
+      Int64(try sizeOfRegularFile(at: previewURL)) == session.previewBytes
+    {
+      return previewURL
+    }
+    for (url, bytes) in tracked
+    where url.resolvingSymlinksInPath().standardizedFileURL == canonicalSource {
+      guard Int64(try sizeOfRegularFile(at: url)) == bytes else {
+        throw SessionWorkspaceError.invalidPreviewFile
+      }
+      return url
+    }
+    throw SessionWorkspaceError.invalidPreviewFile
   }
 
   private func removeCompressionCache(

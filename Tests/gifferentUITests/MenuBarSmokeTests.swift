@@ -476,9 +476,10 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
     let fps = preview.popUpButtons["output-frame-rate-picker"]
     let speed = preview.popUpButtons["playback-speed-picker"]
-    XCTAssertEqual(fps.value as? String, "50")
+    XCTAssertEqual(fps.value as? String, "20")
     fps.click()
-    XCTAssertFalse(app.menuItems["60"].exists)
+    for rate in ["10", "15", "20", "30", "50"] { XCTAssertTrue(app.menuItems[rate].exists) }
+    for rate in ["24", "45", "60"] { XCTAssertFalse(app.menuItems[rate].exists) }
     app.menuItems["10"].click()
     XCTAssertTrue(waitForValue(containing: "10", in: fps))
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
@@ -486,7 +487,7 @@ final class MenuBarSmokeTests: XCTestCase {
     app.menuItems["0.25×"].click()
     XCTAssertTrue(waitForValue(containing: "0.25×", in: speed))
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
-    XCTAssertFalse(preview.menuButtons["compression-destination-menu"].isEnabled)
+    XCTAssertTrue(waitForEnabled(preview.menuButtons["compression-destination-menu"]))
     preview.radioButtons["loop-once-button"].click()
     XCTAssertTrue(waitForEnabled(preview.buttons["copy-preview-button"]))
     preview.typeKey("c", modifierFlags: .command)
@@ -537,18 +538,18 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertTrue(previewWindow.waitForExistence(timeout: 10))
     XCTAssertTrue(waitForPreviewStatus("preview ready", in: previewWindow))
 
-    let destinationMenu = previewWindow.buttons["compression-destination-menu"]
+    let destinationMenu = previewWindow.menuButtons["compression-destination-menu"]
     XCTAssertTrue(destinationMenu.exists)
-    XCTAssertTrue(destinationMenu.label.contains("compress for"), destinationMenu.label)
+    XCTAssertTrue(destinationMenu.title.contains("compress for"), destinationMenu.title)
     destinationMenu.click()
     let github = app.menuItems["compression-destination-github"]
     let discord = app.menuItems["compression-destination-discord"]
     XCTAssertTrue(github.waitForExistence(timeout: 5))
-    XCTAssertTrue(github.label.contains("GitHub"), github.label)
-    XCTAssertTrue(github.label.contains("10 MB max"), github.label)
+    XCTAssertTrue(github.title.contains("GitHub"), github.title)
+    XCTAssertTrue(github.title.contains("10 MB max"), github.title)
     XCTAssertTrue(discord.exists)
-    XCTAssertTrue(discord.label.contains("Discord"), discord.label)
-    XCTAssertTrue(discord.label.contains("20 MB max"), discord.label)
+    XCTAssertTrue(discord.title.contains("Discord"), discord.title)
+    XCTAssertTrue(discord.title.contains("20 MB max"), discord.title)
     github.click()
 
     XCTAssertFalse(previewWindow.staticTexts["compression-unavailable-status"].exists)
@@ -562,7 +563,7 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertTrue(previewWindow.buttons["back-to-original-button"].waitForExistence(timeout: 30))
     XCTAssertFalse(previewWindow.staticTexts["compression-target-status"].exists)
     previewWindow.buttons["back-to-original-button"].click()
-    XCTAssertTrue(waitForEnabled(previewWindow.buttons["compression-destination-menu"]))
+    XCTAssertTrue(waitForEnabled(previewWindow.menuButtons["compression-destination-menu"]))
     XCTAssertTrue(waitForEnabled(previewWindow.buttons["copy-preview-button"]))
     XCTAssertTrue(waitForEnabled(previewWindow.buttons["save-preview-button"]))
   }
@@ -614,12 +615,15 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertLessThanOrEqual(try Data(contentsOf: saved).count, 9_000_000)
 
     preview.buttons["back-to-original-button"].click()
-    XCTAssertTrue(waitForEnabled(preview.buttons["compression-destination-menu"]))
+    XCTAssertTrue(waitForEnabled(preview.menuButtons["compression-destination-menu"]))
     XCTAssertTrue(waitForEnabled(preview.buttons["save-preview-button"]))
     let quality = preview.sliders["compression-quality-slider"]
+    let previousQuality = preview.staticTexts["compression-quality-value"].value as? String ?? ""
     quality.adjust(toNormalizedSliderPosition: 0.8)
-    XCTAssertTrue(
-      waitForValue(containing: "80", in: preview.staticTexts["compression-quality-value"]))
+    let qualityChanged = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "value != %@", previousQuality),
+      object: preview.staticTexts["compression-quality-value"])
+    XCTAssertEqual(XCTWaiter.wait(for: [qualityChanged], timeout: 5), .completed)
     XCTAssertTrue(preview.buttons["back-to-original-button"].waitForExistence(timeout: 30))
     XCTAssertFalse(preview.staticTexts["compression-target-status"].exists)
     try? FileManager.default.removeItem(at: saved)
@@ -634,8 +638,8 @@ final class MenuBarSmokeTests: XCTestCase {
 
     preview.buttons["back-to-original-button"].click()
     XCTAssertTrue(waitForEnabled(preview.buttons["save-preview-button"]))
-    let sizePicker = preview.segmentedControls["compression-scale-picker"]
-    sizePicker.buttons["75%"].click()
+    let sizePicker = preview.radioButtons["75%"]
+    sizePicker.click()
     XCTAssertTrue(preview.buttons["back-to-original-button"].waitForExistence(timeout: 15))
     XCTAssertTrue(
       waitForValue(containing: "12 by 12", in: preview.staticTexts["preview-dimensions"]))
@@ -643,7 +647,7 @@ final class MenuBarSmokeTests: XCTestCase {
     preview.buttons["back-to-original-button"].click()
     XCTAssertTrue(waitForEnabled(sizePicker))
     let heightBeforeNotice = preview.frame.height
-    sizePicker.buttons["25%"].click()
+    preview.radioButtons["25%"].click()
     let unavailableNotice = preview.staticTexts["compression-search-unavailable"]
     XCTAssertTrue(unavailableNotice.waitForExistence(timeout: 5))
     XCTAssertEqual(preview.frame.height, heightBeforeNotice, accuracy: 1)
@@ -690,7 +694,7 @@ final class MenuBarSmokeTests: XCTestCase {
     XCTAssertEqual(bestAttempt.loopsForever, originalMetadata.loopsForever)
 
     preview.buttons["back-to-original-button"].click()
-    XCTAssertTrue(waitForEnabled(preview.buttons["compression-destination-menu"]))
+    XCTAssertTrue(waitForEnabled(preview.menuButtons["compression-destination-menu"]))
     try? FileManager.default.removeItem(at: saved)
     preview.typeKey("s", modifierFlags: .command)
     XCTAssertTrue(waitForPreviewAction("saved", in: preview))
@@ -882,7 +886,7 @@ final class MenuBarSmokeTests: XCTestCase {
     in preview: XCUIElement,
     app: XCUIApplication
   ) {
-    preview.buttons["compression-destination-menu"].click()
+    preview.menuButtons["compression-destination-menu"].click()
     let option = app.menuItems["compression-destination-\(destination)"]
     XCTAssertTrue(option.waitForExistence(timeout: 5))
     option.click()

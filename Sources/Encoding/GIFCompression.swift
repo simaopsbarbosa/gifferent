@@ -103,15 +103,22 @@ struct GIFSizeSearchPlan: Sendable {
 
   init(
     settings: GIFCompressionSettings,
-    frameRates: [GIFCompressionFrameRate] = [.fps24, .fps18],
+    frameRates: [GIFCompressionFrameRate]? = nil,
     eligibleScales: [GIFCompressionScale]? = nil
   ) {
     let scales = (eligibleScales ?? [.original, .seventyFivePercent, .fiftyPercent])
       .filter { $0.rawValue <= settings.scale.rawValue }
       .sorted { $0.rawValue > $1.rawValue }
-    let rates = Array(Set(frameRates)).filter { $0.rawValue <= settings.frameRate.rawValue }.sorted
-    { $0.rawValue > $1.rawValue }
-    let approvedPairs = Set(["100-24", "100-18", "75-24", "50-24"])
+    let defaultRates: [GIFCompressionFrameRate] =
+      settings.frameRate.rawValue < 18
+      ? [settings.frameRate] : [.fps24, .fps18]
+    let rates = Array(Set(frameRates ?? defaultRates)).filter {
+      $0.rawValue <= settings.frameRate.rawValue
+    }.sorted { $0.rawValue > $1.rawValue }
+    let approvedPairs = Set([
+      "100-24", "75-24", "50-24", "100-18", "75-18", "50-18",
+      "100-15", "75-15", "50-15", "100-10", "75-10", "50-10",
+    ])
     let pairs = rates.flatMap { rate in
       scales.filter { approvedPairs.contains("\($0.rawValue)-\(rate.rawValue)") }
         .map { ($0, rate) }

@@ -90,7 +90,7 @@ final class GIFExportSettingsStore {
       GIFCompressionFrameRate(rawValue: $0.integer(forKey: Self.frameRateKey))
     }
     frameRate =
-      storedRate.flatMap { GIFCompressionFrameRate.exportPresets.contains($0) ? $0 : nil } ?? .fps50
+      storedRate.flatMap { GIFCompressionFrameRate.exportPresets.contains($0) ? $0 : nil } ?? .fps20
     let speed = defaults?.double(forKey: Self.speedKey) ?? 1
     playbackSpeed = GIFEditParameters.speedPresets.contains(speed) ? speed : 1
   }

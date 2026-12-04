@@ -795,6 +795,32 @@ final class SessionWorkspaceStoreTests: XCTestCase {
     try await store.abandonCompressedPreviewOutput(for: id, reservation: retry)
   }
 
+  func testManagedCompressionAcceptsAnAliasForTheTrackedPreview() async throws {
+    let base = uniqueTemporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: base) }
+    try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+    let target = base.appendingPathComponent("target", isDirectory: true)
+    try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+    let alias = base.appendingPathComponent("alias", isDirectory: true)
+    try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: target)
+    let store = SessionWorkspaceStore(
+      rootDirectory: target, maximumSessionBytes: 1_024, minimumFreeBytes: 0)
+    let id = try await store.start()
+    _ = try await store.appendFrame(Data([1]), timestamp: 0, to: id)
+    _ = try await store.stop(id, reason: .user)
+    let preview = try await store.reservePreviewOutput(for: id)
+    try Data([71, 73, 70]).write(to: preview.url)
+    _ = try await store.commitPreviewOutput(for: id, reservation: preview)
+    let aliasURL = alias.appendingPathComponent(
+      preview.url.deletingLastPathComponent().lastPathComponent
+    )
+    .appendingPathComponent(preview.url.lastPathComponent)
+    let reservation = try await store.reserveCompressedPreviewOutput(
+      for: id, sourceURL: aliasURL, maximumCacheBytes: 0)
+    XCTAssertEqual(reservation.sourceURL, preview.url)
+    try await store.abandonCompressedPreviewOutput(for: id, reservation: reservation)
+  }
+
   func testManagedCompressionRejectsUnaccountedSourceAndPreservesFreeSpaceFloor() async throws {
     let base = uniqueTemporaryDirectory()
     defer { try? FileManager.default.removeItem(at: base) }

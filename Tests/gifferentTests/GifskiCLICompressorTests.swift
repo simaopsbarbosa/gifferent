@@ -12,7 +12,8 @@ final class GifskiCLICompressorTests: XCTestCase {
     for rate in GIFCompressionFrameRate.exportPresets {
       let plan = GIFSizeSearchPlan(settings: GIFCompressionSettings(frameRate: rate))
       XCTAssertTrue(plan.candidates.allSatisfy { $0.frameRate.rawValue <= rate.rawValue })
-      if rate.rawValue < 18 { XCTAssertTrue(plan.candidates.isEmpty) }
+      XCTAssertFalse(plan.candidates.isEmpty)
+      if rate.rawValue < 18 { XCTAssertEqual(Set(plan.candidates.map(\.frameRate)), [rate]) }
       if rate == .fps20 { XCTAssertEqual(Set(plan.candidates.map(\.frameRate)), [.fps18]) }
     }
   }
@@ -68,10 +69,10 @@ final class GifskiCLICompressorTests: XCTestCase {
   func testSizeSearchPlanRespectsSelectedScaleMaximumAndNeverBelowQualityNinety() {
     let settings = GIFCompressionSettings(scale: .fiftyPercent, qualityPercent: 100)
     let plan = GIFSizeSearchPlan(settings: settings)
-    XCTAssertEqual(plan.candidates.count, 3)
-    XCTAssertEqual(plan.candidates.map(\.qualityPercent), [100, 95, 90])
-    XCTAssertEqual(plan.candidates.map(\.scale), [.fiftyPercent, .fiftyPercent, .fiftyPercent])
-    XCTAssertTrue(plan.candidates.allSatisfy { $0.frameRate == .fps24 && $0.qualityPercent >= 90 })
+    XCTAssertEqual(plan.candidates.count, 6)
+    XCTAssertEqual(plan.candidates.map(\.qualityPercent), [100, 95, 90, 100, 95, 90])
+    XCTAssertTrue(plan.candidates.allSatisfy { $0.scale == .fiftyPercent })
+    XCTAssertTrue(plan.candidates.allSatisfy { $0.qualityPercent >= 90 })
   }
 
   func testSizeSearchPlanUsesOnlyApprovedScaleAndFrameRatePairs() {
@@ -79,15 +80,15 @@ final class GifskiCLICompressorTests: XCTestCase {
       settings: GIFCompressionSettings(scale: .original, qualityPercent: 90))
     XCTAssertEqual(
       Set(original.candidates.map { "\($0.scale.rawValue)-\($0.frameRate.rawValue)" }),
-      Set(["100-24", "100-18", "75-24", "50-24"]))
+      Set(["100-24", "100-18", "75-24", "75-18", "50-24", "50-18"]))
     let seventyFive = GIFSizeSearchPlan(
       settings: GIFCompressionSettings(scale: .seventyFivePercent, qualityPercent: 90))
     XCTAssertEqual(
       Set(seventyFive.candidates.map { "\($0.scale.rawValue)-\($0.frameRate.rawValue)" }),
-      Set(["75-24", "50-24"]))
+      Set(["75-24", "75-18", "50-24", "50-18"]))
     let fifty = GIFSizeSearchPlan(
       settings: GIFCompressionSettings(scale: .fiftyPercent, qualityPercent: 90))
-    XCTAssertEqual(Set(fifty.candidates.map(\.frameRate)), [.fps24])
+    XCTAssertEqual(Set(fifty.candidates.map(\.frameRate)), [.fps24, .fps18])
     let twentyFive = GIFSizeSearchPlan(
       settings: GIFCompressionSettings(scale: .twentyFivePercent, qualityPercent: 90))
     XCTAssertTrue(twentyFive.candidates.isEmpty)

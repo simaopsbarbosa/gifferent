@@ -1,6 +1,6 @@
 # gif edit model
 
-this document describes the deterministic sequence transform used by the first-release edit pipeline. the approved controls are two timeline handles, a 0.25×–3× speed menu in 0.25× steps initially at 1×, an output FPS menu (50/45/30/24/20/15/10, initially 50), and forever or once loop selection. this edit slice does not set a visual quality threshold.
+this document describes the deterministic sequence transform used by the first-release edit pipeline. the approved controls are two timeline handles, a 0.25×–3× speed menu in 0.25× steps initially at 1×, an output FPS menu (50/30/20/15/10, initially 20), and forever or once loop selection. this edit slice does not set a visual quality threshold.
 
 ## input and output
 

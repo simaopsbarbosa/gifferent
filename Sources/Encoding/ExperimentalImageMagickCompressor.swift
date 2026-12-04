@@ -67,8 +67,8 @@ struct ExperimentalImageMagickCompressor: Sendable {
       throw ExperimentalImageMagickCompressionError.invalidDiffusionAmount
     }
     guard sourceURL.isFileURL, sourceURL.path.hasPrefix("/"),
-      sourceURL.standardizedFileURL != reservation.url.standardizedFileURL,
-      reservation.sourceURL == sourceURL.standardizedFileURL
+      sourceURL.resolvingSymlinksInPath() != reservation.url.resolvingSymlinksInPath(),
+      reservation.sourceURL?.resolvingSymlinksInPath() == sourceURL.resolvingSymlinksInPath()
     else { throw ExperimentalImageMagickCompressionError.invalidSource }
 
     let sourceMetadata: GIFAnimationMetadata
