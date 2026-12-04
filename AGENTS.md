@@ -1,36 +1,39 @@
-# gifferent agent hub
+# gifferent
 
-## authority and source of truth
+native macOS 14+ menu bar app for recording, editing, and exporting GIFs locally. use `gifferent.xcodeproj` and the shared `gifferent` scheme.
 
-- the architect owns settled product behavior, final visual/sound identity, and release policy. the lead engineer owns architecture, implementation, task order, integration, verification, and CI/CD. proceed with routine engineering choices; ask only about unresolved product decisions, grouping questions and explaining tradeoffs.
-- read the documents relevant to the change, in this order of authority: [vision.md](docs/vision.md), [brand.md](docs/brand.md), [mvp.md](docs/mvp.md), [architecture.md](docs/architecture.md), [definition-of-done.md](docs/definition-of-done.md), [decisions.md](docs/decisions.md), and [delivery-plan.md](docs/delivery-plan.md). the latest explicit architect answer overrides older prose; update affected documents. stop dependent work on an unresolved conflict.
-- planning is complete. follow the delivery dependency order, preserve approved scope, and record new decisions and unresolved product questions in `docs/decisions.md`. recommendations become product requirements only after the architect answers.
-- keep one integration owner and one working chat by default. reuse a suitable checkout. isolate independent delegated work when warranted; serialize shared UI state, project, signing, and capture-pipeline edits. never close or archive user chats as verification housekeeping.
+## start here
 
-## implementation
+- use `Sources/` for app, selection, capture, recording, and encoding code. use `Tests/gifferentTests/` for logic and integration and `Tests/gifferentUITests/` for user journeys.
+- read only the guidance relevant to the change, in this order when it overlaps: [vision](docs/vision.md), [brand](docs/brand.md), [first release scope](docs/mvp.md), [architecture](docs/architecture.md), [definition of done](docs/definition-of-done.md), [decisions](docs/decisions.md).
+- the latest architect decision governs product behavior, final artwork and sound, and release policy. the engineer owns implementation, integration, and CI. ask only about unresolved product choices and pause work that depends on the answer.
+- use one working chat and integration owner. reuse the checkout, preserve existing edits, and serialize changes to shared UI state, the Xcode project, signing, and the capture pipeline. leave user chats open during verification.
 
-- build a stable, private, accessible, native macOS 14+ menu bar app using public APIs. use SwiftUI for product UI; keep AppKit bridges small and limited to capabilities SwiftUI cannot provide cleanly.
-- pixels and GIF processing stay local. no cloud compression or screen-content telemetry; external transfer needs a new explicit product decision.
-- keep expensive capture/encoding work off the main actor, bound memory and temporary disk, and handle cancellation, errors, and cleanup. preserve clear capture, selection, recording, encoding, optimization, export, and UI boundaries without speculative abstractions or broad unrelated refactors.
-- choose bundled encoders through reproducible comparisons and license review. the project is AGPL-3.0-or-later; include required full license texts, notices, source/build materials, and executable signing/notarization evidence before distribution. avoid unnecessary dependencies and unmeasured performance claims.
-- use the approved static orange mark in `Brand/mark-light.svg` and `Brand/mark-dark.svg` under the brand usage rules. optional mark motion and sound require architect approval.
-- app copy, documentation, and comments use lowercase prose except proper names, official product names, identifiers, commands, and paths. Swift identifiers follow Swift conventions.
+## make the change
 
-## each change
+- in implementation plans and explanations, start with the user's experience. describe what they see, what they click or press, and what happens next. cover success, denied permissions, cancellation, errors, or any other errors and how they recover where relevant. include accessibility and cleanup when they affect the experience, then explain the implementation.
+- keep the change small and reuse existing code.
+- use public APIs and SwiftUI, with small AppKit bridges. check API availability against macOS 14. keep capture and encoding work off the main actor and bound memory and temporary files.
+- keep pixels and GIF processing on the Mac. external transfer requires an explicit product decision. keep the approved mark static and follow the brand guide. use lowercase prose for copy, docs, and comments, with exact names and identifiers preserved.
+- compare encoder candidates reproducibly and review licenses before bundling. preserve AGPL-3.0-or-later notices, corresponding source, and build materials.
 
-1. state observable behavior and acceptance scenarios before implementation, including affected permission, failure, cancellation, accessibility, and cleanup paths. do not reopen settled product questions.
-2. implement the smallest complete slice and update affected source documents in the same change.
-3. add meaningful tests at the lowest layer that proves the behavior. keep representative UI journeys and UI wiring coverage; put exhaustive timing, metadata, and error combinations in unit/integration tests.
-4. benchmark changed performance paths on the same machine, fixtures, OS, and power mode as the baseline, including time, memory, bytes, and visual quality where relevant. compare credible alternatives for important pipeline choices.
+## verify
 
-## verification stages
+run the checks that fit the change. see the [development guide](docs/development.md) for the Xcode pin, signing, and test selectors.
 
-- development: use focused unit/integration selectors and affected quality checks from [development guide](docs/development.md). run selected UI journeys for changed UI wiring. reuse evidence while its inputs remain unchanged; do not repeat full local and hosted suites after every edit.
-- merge: the final candidate must pass quality and unit/integration suites in CI. run relevant UI acceptance locally on the final candidate and report its result in the PR. `main` requires an up-to-date PR with `quality` and `tests` passing, including administrator merges. build test bundles once and refuse stale reuse.
-- release: retain the full regression/performance matrix, real-Mac permission/hotkey/multi-display/animated-paste/accessibility checks, visual review, licenses/source delivery, signing, notarization, clean-Mac acceptance, and explicit architect release approval in [definition-of-done.md](docs/definition-of-done.md) and [delivery-plan.md](docs/delivery-plan.md).
-- prefer scripts and XCTest for repeatable checks. use computer interaction for a specific native visual/system observation that automated checks cannot establish, stating that observation first.
-- on UI bootstrap failure, preserve logs/results and stop retries until session, signing, or toolchain prerequisites change. fix product assertion failures separately; never skip the merge gate or retry unchanged failures to green.
-- never wait for GitHub checks. do not use blocking watch commands, repeated status polling, sleeps to await CI, or background check monitors. finish authorized local work and hand off immediately after pushing; CI may remain pending or not yet reported. an optional single status snapshot must not delay delivery.
-- when a failure is already known or the architect requests CI diagnosis, read failed-job logs and address the failure without waiting for subsequent runs. rerun only failed jobs when their failure was transient; do not push unchanged code merely to retrigger CI or change GitHub notification preferences.
-- passing required checks remain a merge gate, not a reason to keep an agent turn open. report pending checks at handoff and do not merge while they are pending or failing.
-- PRs and final handoffs state behavior, exact checks/results, relevant benchmarks, privacy/permission impact, documentation changes, and pending real-Mac evidence. do not call a feature complete with missing or failing required evidence. never present CI success as proof of actual screen capture, third-party paste, or release readiness.
+| change | command or check |
+| --- | --- |
+| docs only | `python3 Scripts/check-docs.py` |
+| logic or integration | `bash Scripts/test-unit.sh gifferentTests/GIFEditModelTests` (use the affected suite) |
+| UI wiring | `bash Scripts/test-ui.sh` with the affected journey selector |
+| quality or full local rehearsal | `bash Scripts/quality.sh` or `bash Scripts/ci-local.sh` |
+
+- test at the lowest layer that proves the behavior. use synthetic frames and isolated exports. keep normal app startup out of unit tests so crash cleanup cannot erase a live recording. reuse test builds and results only while their inputs match. preserve UI startup logs and retry only after the environment changes.
+- benchmark affected paths against the same machine, OS, power mode, and fixtures. compare time, memory, bytes, and visual quality where relevant.
+- merge to `main` only from an up-to-date PR with `quality` and `tests` passing and relevant local UI acceptance on the final candidate. diagnose known CI failures, rerun only transient failures, and hand off after pushing without waiting or polling.
+- follow the [release checklist](docs/definition-of-done.md#release). live capture, shortcuts, animated browser paste, and native appearance need real-Mac checks. use the freshly built app for visual checks and PR screenshots.
+
+## docs and handoff
+
+- keep `docs/` for lasting guidance. replace stale rules in place and record lasting rationale and open product choices in [decisions](docs/decisions.md). keep plans and verification summaries in the conversation, issue, or PR, with raw output in ignored local paths or CI. keep distribution records with the release. skip dated reports and design study rounds.
+- use Conventional Commits and PR titles, conventional branch names, and the repo templates. report what changed, checks and benchmarks run, privacy or permission impact, and pending acceptance. only check off verified items.

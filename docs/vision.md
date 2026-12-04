@@ -18,7 +18,7 @@ gifferent turns something happening on a Mac into a shareable GIF with minimal i
 
 - working name: **gifferent**.
 - character: fun, minimal, quietly playful, confident, and brief.
-- image direction: develop the geometric loop-frame concept first, in mostly monochrome with a warm orange accent. small brand accents may appear inside capture and recording UI; the mark should remain recognizable at menu bar size. use dithering effects and animated ascii art when possible, those effects are the ones to be explored.
+- image direction: use the geometric loop frame in mostly monochrome with a warm orange accent. small accents may appear inside capture and recording UI. use the [brand guide](brand.md) for artwork and appearance rules.
 - native surface first: macOS materials, typography, controls, focus behavior, light/dark appearance, reduced motion, accessibility labels, and keyboard navigation should feel at home on macOS. custom visual moments should support the product rather than imitate a web dashboard.
 
 ## voice
