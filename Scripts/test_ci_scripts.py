@@ -13,6 +13,32 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class CIScriptTests(unittest.TestCase):
+    def test_selects_only_known_pr_changes(self):
+        spec = importlib.util.spec_from_file_location("ci_plan", ROOT / "Scripts/ci-test-plan.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cases = [
+            (["docs/guides/testing.md", "README.md"], ("docs", ())),
+            (["docs/guides/testing.md", "Tests/gifferentTests/HotkeySettingsTests.swift"],
+             ("focused", ("gifferentTests/HotkeySettingsTests",))),
+            (["Sources/Hotkeys/CarbonHotkeyBackend.swift",
+              "Sources/Permissions/ScreenRecordingPermissionGuide.swift"],
+             ("focused", ("gifferentTests/GlobalHotkeyTests", "gifferentTests/HotkeySettingsTests",
+                          "gifferentTests/ScreenRecordingPermissionGuideTests"))),
+            (["Sources/App/GIFClipboard.swift"],
+             ("focused", ("gifferentTests/GIFClipboardTests", "gifferentTests/RecordingCoordinatorTests"))),
+            (["Sources/Hotkeys/HotkeySettings.swift", "Sources/Recording/RecordingCoordinator.swift"],
+             ("full", ())),
+            (["docs/testing.md", ".github/workflows/ci.yml"], ("full", ())),
+            (["Assets.xcassets/AppIcon.appiconset/Contents.json"], ("full", ())),
+            (["gifferent.xcodeproj/project.pbxproj"], ("full", ())),
+            (["docs/fixture.gif"], ("full", ())),
+            ([], ("full", ())),
+        ]
+        for paths, expected in cases:
+            with self.subTest(paths=paths):
+                self.assertEqual(module.plan(paths), expected)
+
     def test_result_evidence_rejects_empty_skipped_or_failed_runs(self):
         spec = importlib.util.spec_from_file_location("result_check", ROOT / "Scripts/check-test-result.py")
         module = importlib.util.module_from_spec(spec)
@@ -24,7 +50,7 @@ class CIScriptTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.validate(summary)
 
-    def test_fingerprint_changes_for_sources_and_signing_but_not_prose(self):
+    def test_fingerprint_changes_for_sources_assets_and_signing_but_not_prose(self):
         spec = importlib.util.spec_from_file_location("fingerprint", ROOT / "Scripts/test-build-fingerprint.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -33,11 +59,15 @@ class CIScriptTests(unittest.TestCase):
             (root / "Sources").mkdir()
             source = root / "Sources/Example.swift"
             source.write_text("let value = 1\n")
+            (root / "Assets.xcassets").mkdir()
+            asset = root / "Assets.xcassets/Contents.json"
+            asset.write_text("{}\n")
             (root / "README.md").write_text("first\n")
 
             def output(command, **kwargs):
                 if command[0] == "git":
-                    return b"Sources/Example.swift\0"
+                    self.assertIn("Assets.xcassets", command)
+                    return b"Sources/Example.swift\0Assets.xcassets/Contents.json\0"
                 return b"test toolchain"
 
             with patch.object(module.subprocess, "check_output", side_effect=output):
@@ -51,6 +81,9 @@ class CIScriptTests(unittest.TestCase):
                     self.assertNotEqual(changed, module.fingerprint(root))
                 source.unlink()
                 self.assertNotEqual(changed, module.fingerprint(root))
+                without_source = module.fingerprint(root)
+                asset.write_text('{"info": {}}\n')
+                self.assertNotEqual(without_source, module.fingerprint(root))
 
     def test_filters_reject_other_targets_and_options(self):
         for selector in ("gifferentUITests/Smoke", "-skip-testing:gifferentTests"):

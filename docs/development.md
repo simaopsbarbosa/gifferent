@@ -16,7 +16,7 @@ for a full local rehearsal of the merge gate:
 bash Scripts/ci-local.sh
 ```
 
-CI runs quality and unit/integration checks once per PR update and on `main` pushes; UI acceptance runs locally only. feature-branch pushes do not duplicate the PR run. manual workflow dispatch is available for branch diagnostics. `main` protection requires `quality` and `tests` from an up-to-date PR, including administrator merges; no human approval count is imposed. run relevant UI acceptance on the final candidate and report it in the PR.
+CI reports `quality` and `tests` once per PR update. docs-only PRs check links on Linux and skip XCTest. changes limited to explicitly mapped files run the related suites listed in the workflow summary. shared code, CI, project, and other changes run full checks. keep the mapping in `Scripts/ci-test-plan.py` current when a suite starts covering another component. pushes to `main` and manual runs always use the full suite. feature-branch pushes do not duplicate the PR run. `main` protection requires both checks from an up-to-date PR, including administrator merges. run relevant local UI acceptance on the final candidate and report it in the PR.
 
 `Scripts/ci-local.sh` checks the pinned toolchain, runs the shared quality checks, builds the app and test bundles once, then runs unit/integration and UI acceptance without rebuilding. it stops on failure and stores logs and `.xcresult` bundles under `.build/ci/`. a UI launch preflight runs before the remaining journeys. no signing credentials are needed.
 

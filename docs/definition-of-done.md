@@ -12,7 +12,7 @@ a feature is complete only when all applicable checks below have evidence. an ex
 ## verification stages
 
 - development feedback uses focused tests and affected quality checks. a small edit does not require a fresh full local suite and another full hosted run. reuse evidence only when relevant inputs remain unchanged.
-- merge acceptance requires quality and unit/integration suites for the final candidate in CI. run the relevant deterministic UI acceptance locally on the final candidate and report its result in the PR. UI test runner startup failures are local environment blockers and must be reported; do not describe them as passing.
+- merge acceptance requires the `quality` and `tests` checks for the final candidate in CI. docs-only PRs check links and explicitly mapped changes run the affected unit/integration suites. other PRs, pushes to `main`, and manual runs use the full suite. run the relevant deterministic UI acceptance locally on the final candidate and report its result in the PR. UI test runner startup failures are local environment blockers and must be reported; do not describe them as passing.
 - development benchmarks cover the changed path. run the complete performance matrix for release candidates and broad pipeline changes.
 
 ## verification
@@ -32,7 +32,7 @@ a feature is complete only when all applicable checks below have evidence. an ex
 ## tooling and continuous integration
 
 - run `xcrun swift-format format --in-place --recursive .` and `xcrun swift-format lint --strict --recursive .` on Swift sources, or the equivalent commands fixed in repository scripts once the Xcode project exists. CI runs the formatter and fails if it changes tracked files. formatting and linting are required checks.
-- build the app and test bundles once with `xcodebuild build-for-testing` on the pinned macOS runner, then run unit/integration tests with `test-without-building`. run UI acceptance locally with the same scripts and stale-build checks. upload `.xcresult` and relevant logs on CI failure.
+- use the pinned macOS runner for Swift checks. restore a verified unit test build only when its input fingerprint and runner match. on a miss, use `xcodebuild build-for-testing` once, then run unit/integration tests with `test-without-building`. run UI acceptance locally with the same scripts and stale-build checks. upload `.xcresult` and relevant logs on CI failure.
 - pin Xcode and runner versions deliberately. verify bundled CLI checksums, licenses, architecture support, and ad hoc code signatures in release automation. do not put signing credentials in pull-request workflows.
 
 ## release
