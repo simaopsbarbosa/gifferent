@@ -32,6 +32,10 @@
             reference = "container:gifferent.xctestplan"
             default = "YES">
          </TestPlanReference>
+         <TestPlanReference
+            reference = "container:gifferent-unit.xctestplan"
+            default = "NO">
+         </TestPlanReference>
       </TestPlans>
    </TestAction>
    <LaunchAction

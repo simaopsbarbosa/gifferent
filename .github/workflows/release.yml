@@ -103,6 +103,13 @@ jobs:
           printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
           printf 'preparing v%s (%s)\n' "$version" "$RELEASE_TYPE"
 
+      - name: cache locked Rust dependency downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: gifski-cargo-v1-${{ runner.os }}-${{ hashFiles('ThirdPartyNotices/Gifski-1.34.0/source-evidence/Cargo.lock') }}
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
       - name: install pinned Rust toolchain for the source archive
         run: rustup toolchain install 1.85.0 --profile minimal
       - name: build and verify release assets

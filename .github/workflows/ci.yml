@@ -14,43 +14,99 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      selectors: ${{ steps.plan.outputs.selectors }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: select checks for the PR
+        id: plan
+        run: python3 Scripts/ci-test-plan.py
+
   quality:
-    runs-on: xcode-27
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ${{ (needs.changes.result == 'failure' || needs.changes.outputs.mode == 'docs') && 'ubuntu-slim' || 'xcode-27' }}
     timeout-minutes: 5
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
     steps:
+      - name: require a test plan for pull requests
+        if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+        run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: documentation links
+        if: needs.changes.outputs.mode == 'docs'
+        run: python3 Scripts/check-docs.py
       - name: verify toolchain
+        if: needs.changes.outputs.mode != 'docs'
         run: bash Scripts/check-toolchain.sh
       - name: quality checks
+        if: needs.changes.outputs.mode != 'docs'
         run: bash Scripts/quality.sh
 
   tests:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.mode != 'docs')) }}
     runs-on: xcode-27
     timeout-minutes: 20
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      GIFFERENT_ARTIFACTS_DIR: ${{ github.workspace }}/.build/ci/unit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: verify toolchain
         run: bash Scripts/check-toolchain.sh
-      - name: build app and test bundles once
-        run: bash Scripts/build-tests.sh
+      - name: fingerprint the test build
+        id: fingerprint
+        run: |
+          fingerprint=$(python3 Scripts/test-build-fingerprint.py)
+          printf 'key=unit-build-v1-%s-%s-%s-%s\n' "$RUNNER_ARCH" "$ImageVersion" "$(sw_vers -buildVersion)" "$fingerprint" >> "$GITHUB_OUTPUT"
+      - name: restore test build
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.fingerprint.outputs.key }}
+          path: |
+            .build/ci/unit/TestDerivedData/Build/Products
+            .build/ci/unit/TestDerivedData/gifferent-build-fingerprint
+      - name: build app and unit test bundle
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash Scripts/build-tests.sh --unit-only
       - name: unit and integration tests
-        run: bash Scripts/test-unit.sh --no-build
+        env:
+          TEST_SELECTORS: ${{ needs.changes.outputs.selectors }}
+        run: |
+          selectors=()
+          read -r -a selectors <<< "$TEST_SELECTORS"
+          bash Scripts/test-unit.sh --no-build --unit-only "${selectors[@]}"
+      - name: save verified test build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.fingerprint.outputs.key }}
+          path: |
+            .build/ci/unit/TestDerivedData/Build/Products
+            .build/ci/unit/TestDerivedData/gifferent-build-fingerprint
       - name: upload failure evidence
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: gifferent-ci-failure-${{ github.run_id }}
           path: |
-            .build/ci/*/*.log
-            .build/ci/*/*.xcresult/**
+            .build/ci/unit/*/*.log
+            .build/ci/unit/*/*.xcresult/**
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
